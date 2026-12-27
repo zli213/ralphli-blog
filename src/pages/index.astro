@@ -3,8 +3,11 @@ import Layout from '../layouts/Layout.astro';
 import Calendar from '../components/Calendar.astro';
 import Tags from '../components/Tags.astro';
 import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Excerpt from '../components/Excerpt.astro';
 import { posts, stamp, base } from '../blog';
 const entries = await posts();
+const Lead = entries.length ? (await render(entries[0])).Content : null;
 ---
 <Layout>
   {entries.length > 0 && <Calendar entries={entries} />}
@@ -17,13 +20,14 @@ const entries = await posts();
   </div>
   <section id="posts">
     {entries.map(({ id, data }, i) => (
-      <a class="entry" href={`${base}${id}/`}>
+      <div class="entry">
         <time datetime={stamp(data.date)}>{stamp(data.date)}</time>
-        <h2>{data.title}</h2>
-        {data.description && <p>{data.description}</p>}
-        {data.cover && <Image src={data.cover} alt="" widths={[480, 760, 1400]} sizes="(max-width: 760px) 92vw, 700px" loading={i === 0 ? 'eager' : 'lazy'} quality={86} />}
-        <div class="meta"><Tags tags={data.tags} /><span class="read-more">Read more →</span></div>
-      </a>
+        <h2><a href={`${base}${id}/`}>{data.title}</a></h2>
+        {i === 0 && Lead && <Excerpt><Lead /></Excerpt>}
+        {data.description && <p class="summary">{data.description}</p>}
+        {data.cover && <a class="cover" href={`${base}${id}/`} aria-label={data.title}><Image src={data.cover} alt="" widths={[480, 760, 1400]} sizes="(max-width: 760px) 92vw, 700px" loading="lazy" quality={86} /></a>}
+        <div class="meta"><Tags tags={data.tags} /><a class="read-more" href={`${base}${id}/`}>Read more →</a></div>
+      </div>
     ))}
   </section>
 </Layout>

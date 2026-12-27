@@ -1,0 +1,25 @@
+---
+import { parseFragment, serialize, type DefaultTreeAdapterMap } from 'parse5';
+
+// Cut rendered Markdown at the author's marker, even inside a nested list.
+// Parsing before trimming preserves balanced HTML and Astro's optimized image URLs.
+const fragment = parseFragment(await Astro.slots.render('default'));
+function trim(parent: DefaultTreeAdapterMap['parentNode']): boolean {
+  for (const [index, child] of parent.childNodes.entries()) {
+    if ('data' in child && child.nodeName === '#comment' && child.data.trim() === 'more') {
+      parent.childNodes.splice(index);
+      return true;
+    }
+    if ('childNodes' in child && trim(child)) {
+      parent.childNodes.splice(index + 1);
+      return true;
+    }
+  }
+  return false;
+}
+if (!trim(fragment)) {
+  const blocks = fragment.childNodes.filter(node => 'tagName' in node);
+  if (blocks.length > 4) fragment.childNodes.splice(fragment.childNodes.indexOf(blocks[4]));
+}
+---
+<div class="excerpt" set:html={serialize(fragment)} />
