@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { base, posts, stamp } from '../blog';
+const entries = await posts();
+const years = [...new Set(entries.map(p => p.data.date.getUTCFullYear()))];
+---
+<Layout page="Archive">
+  <article>
+    <h1>Archive</h1>
+    {years.map(year => <section>
+      <h2>{year}</h2>
+      {entries.filter(p => p.data.date.getUTCFullYear() === year).map(({id,data}) =>
+        <a href={`${base}${id}/`}><time datetime={stamp(data.date)}>{stamp(data.date).slice(5)}</time>{data.title}</a>)}
+    </section>)}
+  </article>
+</Layout>
+<style>
+  article a { display: grid; grid-template-columns: 4rem 1fr; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--line); text-decoration: none; font: 600 1rem/1.6 Manrope,sans-serif; }
+</style>

@@ -1,24 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Calendar from '../components/Calendar.astro';
 import { Image } from 'astro:assets';
 import { posts, stamp, base } from '../blog';
 const entries = await posts();
 ---
 <Layout>
-  <Fragment slot="tools">
-    <button id="find" aria-label="Search posts" title="Search (/)" aria-controls="search" aria-expanded="false">
-      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-    </button>
+  {entries.length > 0 && <Calendar entries={entries} />}
+  <div class="feed-head">
+    <h1>Journal</h1>
     <button id="view" aria-label="Grid view" title="Grid view" aria-pressed="false">
       <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
       <svg viewBox="0 0 24 24"><path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12"/></svg>
     </button>
-  </Fragment>
-  <h1 class="sr-only">Ralph Li’s writing</h1>
-  <input hidden id="search" type="search" placeholder="Search articles, tags and dates…" aria-label="Search posts" aria-keyshortcuts="/" />
+  </div>
   <section id="posts">
-    {entries.map(({ id, data, body }, i) => (
-      <a class="entry" href={`${base}${id}/`} data-text={body?.toLowerCase()}>
+    {entries.map(({ id, data }, i) => (
+      <a class="entry" href={`${base}${id}/`}>
         <time datetime={stamp(data.date)}>{stamp(data.date)}</time>
         <h2>{data.title}</h2>
         {data.description && <p>{data.description}</p>}
@@ -27,13 +25,9 @@ const entries = await posts();
       </a>
     ))}
   </section>
-  <p id="empty" hidden>No matching posts.</p>
 </Layout>
 <script>
-  const search = document.querySelector('input')!;
-  const find = document.querySelector<HTMLButtonElement>('#find')!;
   const view = document.querySelector<HTMLButtonElement>('#view')!;
-  const rows = document.querySelectorAll<HTMLElement>('.entry');
   function setGrid(grid: boolean) {
     document.querySelector('#posts')!.classList.toggle('grid', grid);
     view.setAttribute('aria-pressed', String(grid));
@@ -50,27 +44,4 @@ const entries = await posts();
     history.replaceState(null, '', url);
     try { localStorage.setItem('blog-grid', String(grid)); } catch {}
   };
-  function filter() {
-    const q = search.value.trim().toLowerCase();
-    let count = 0;
-    rows.forEach(row => {
-      row.hidden = !row.textContent.toLowerCase().includes(q) && !row.dataset.text?.includes(q);
-      if (!row.hidden) count++;
-    });
-    document.querySelector<HTMLElement>('#empty')!.hidden = count > 0;
-  }
-  function toggleSearch(open: boolean) {
-    find.setAttribute('aria-expanded', String(open));
-    search.hidden = !open;
-    if (open) search.focus();
-    else { search.value = ''; filter(); find.focus(); }
-  }
-  find.onclick = () => toggleSearch(search.hidden);
-  document.addEventListener('keydown', e => {
-    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement !== search) {
-      e.preventDefault();
-      toggleSearch(true);
-    } else if (e.key === 'Escape' && !search.hidden) toggleSearch(false);
-  });
-  search.addEventListener('input', filter);
 </script>

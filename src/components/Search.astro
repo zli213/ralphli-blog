@@ -1,0 +1,63 @@
+---
+import { base, posts, stamp } from '../blog';
+const entries = await posts();
+---
+<button id="find" aria-label="Search posts" aria-keyshortcuts="Meta+k Control+k /" title="Search (⌘K or /)">
+  <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>⌘K</kbd>
+</button>
+<dialog aria-label="Search posts">
+  <form method="dialog"><input type="search" placeholder="Search posts, tags and dates…" aria-label="Search posts" autofocus/><button>Esc</button></form>
+  <div class="results">
+    {entries.map(({id,data,body}) => <a href={`${base}${id}/`} data-key={[data.title,stamp(data.date),...data.tags,data.description,body].join(' ').toLowerCase()}>
+      {data.title}<small>{stamp(data.date)} · {data.tags.join(' / ')}</small>
+    </a>)}
+    <p hidden>No matching posts.</p>
+  </div>
+</dialog>
+<script>
+  const modal = document.querySelector('dialog')!;
+  const input = modal.querySelector('input')!;
+  const results = [...modal.querySelectorAll('a')];
+  function filter() {
+    for (const item of results) item.hidden = !item.dataset.key!.includes(input.value.trim().toLowerCase());
+    modal.querySelector('p')!.hidden = results.some(item => !item.hidden);
+  }
+  function openSearch() {
+    input.value = '';
+    filter();
+    modal.showModal();
+    input.focus();
+  }
+  document.querySelector('#find')!.addEventListener('click', openSearch);
+  input.oninput = filter;
+  document.addEventListener('keydown', e => {
+    if (!modal.open && (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey))) {
+      e.preventDefault(); openSearch();
+    }
+  });
+  modal.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    const visible = results.filter(item => !item.hidden);
+    if (e.key === 'Enter' && e.target === input) {
+      e.preventDefault(); visible[0]?.click();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const index = visible.indexOf(document.activeElement as HTMLAnchorElement);
+      const next = index + (e.key === 'ArrowDown' ? 1 : -1);
+      (visible[next] || input).focus();
+    }
+  });
+</script>
+<style>
+  #find { width: auto; display: flex; gap: .5rem; padding: 0 .65rem; }
+  kbd { font: .74rem var(--mono); }
+  dialog { color: var(--ink); background: var(--card); padding: 0; margin-top: 14vh; width: min(90vw,560px); border: 1px solid var(--line); border-radius: 16px; }
+  dialog::backdrop { background: #18161266; backdrop-filter: blur(4px); }
+  form { display: flex; padding: 1rem; border-bottom: 1px solid var(--line); }
+  input { flex: 1; min-width: 0; font: 1rem Manrope,sans-serif; color: inherit; background: transparent; border: 0; outline: none; }
+  .results { max-height: 48vh; overflow: auto; padding: .6rem; }
+  .results a:not([hidden]) { display: block; padding: .8rem; border-radius: 8px; }
+  .results a:is(:focus,:hover) { background: var(--soft); }
+  small { display: block; margin-top: .35rem; }
+  @media(max-width:640px) { kbd { display: none; } #find { padding: 0 .4rem; } }
+</style>
