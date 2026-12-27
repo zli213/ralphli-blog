@@ -51,6 +51,7 @@ small, time { color: var(--muted); font: .83rem/1.7 var(--mono); }
 #posts:not(.grid) .entry:first-child :is(.summary, .cover), .grid .excerpt { display: none; }
 .excerpt { overflow-wrap: anywhere; }
 .excerpt p + p, .excerpt li + li { margin-top: 1rem; }
+.excerpt img, article img { outline: 1px solid var(--line); outline-offset: 2px; }
 .excerpt pre { overflow: auto; padding: 1rem; border-radius: 8px; }
 .excerpt h3 { margin-bottom: .6rem; color: var(--ink); }
 .excerpt a { text-decoration: underline; }

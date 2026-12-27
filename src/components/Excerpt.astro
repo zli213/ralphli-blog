@@ -10,6 +10,10 @@ function trim(parent: DefaultTreeAdapterMap['parentNode']): boolean {
       parent.childNodes.splice(index);
       return true;
     }
+    if ('tagName' in child && child.tagName === 'img') {
+      const loading = child.attrs.find(attr => attr.name === 'loading');
+      if (loading) loading.value = 'eager';
+    }
     if ('childNodes' in child && trim(child)) {
       parent.childNodes.splice(index + 1);
       return true;
