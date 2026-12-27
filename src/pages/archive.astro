@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Tags from '../components/Tags.astro';
 import { base, posts, stamp } from '../blog';
 const entries = await posts();
 const years = [...new Set(entries.map(p => p.data.date.getUTCFullYear()))];
@@ -10,7 +11,7 @@ const years = [...new Set(entries.map(p => p.data.date.getUTCFullYear()))];
     {years.map(year => <section>
       <h2>{year}</h2>
       {entries.filter(p => p.data.date.getUTCFullYear() === year).map(({id,data}) =>
-        <a href={`${base}${id}/`}><time datetime={stamp(data.date)}>{stamp(data.date).slice(5)}</time>{data.title}</a>)}
+        <a href={`${base}${id}/`}><time datetime={stamp(data.date)}>{stamp(data.date).slice(5)}</time><span>{data.title}<Tags tags={data.tags} /></span></a>)}
     </section>)}
   </article>
 </Layout>

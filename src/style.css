@@ -49,7 +49,8 @@ small, time { color: var(--muted); font: .83rem/1.7 var(--mono); }
 .entry p { line-height: 1.82; font-size: 1.06rem; }
 .entry img { width: 100%; height: auto; border-radius: 9px; margin-top: .3rem; }
 .meta { justify-content: space-between; gap: .8rem; font-size: .86rem; font-weight: 700; }
-.meta span { color: var(--accent); white-space: nowrap; }
+.meta .tags { margin-top: 0; }
+.read-more { color: var(--accent); white-space: nowrap; margin-left: auto; }
 @media(min-width: 1020px) {
   #posts:not(.grid) time { position: absolute; right: calc(100% + 2.4rem); margin-top: .55rem; white-space: nowrap; }
 }
@@ -58,7 +59,8 @@ small, time { color: var(--muted); font: .83rem/1.7 var(--mono); }
 .grid img { order: -1; aspect-ratio: 5/3; object-fit: cover; }
 .grid h2 { font-size: 1.18rem; line-height: 1.45; letter-spacing: -.02em; }
 .grid .entry p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .94rem; line-height: 1.7; color: var(--muted); }
-.grid .meta { display: none; }
+.grid .read-more { display: none; }
+.grid .meta { margin-top: auto; }
 article, article + a { max-width: 700px; margin: 4.5rem auto 3rem; }
 article + a { display: block; font-weight: 650; }
 article { overflow-wrap: anywhere; font: 400 1.29rem/1.75 Newsreader, Georgia, serif; color: var(--text); }

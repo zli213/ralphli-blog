@@ -1,5 +1,6 @@
 ---
 import { base, stamp, posts } from '../blog';
+import Tags from './Tags.astro';
 const { entries } = Astro.props as { entries: Awaited<ReturnType<typeof posts>> };
 const months = [...new Set(entries.map(p => stamp(p.data.date).slice(0, 7)))];
 const format = new Intl.DateTimeFormat('en', {month: 'long', year: 'numeric', timeZone: 'UTC'});
@@ -17,14 +18,16 @@ const format = new Intl.DateTimeFormat('en', {month: 'long', year: 'numeric', ti
     <div class="days" id="dates"></div>
   </div>
   <div class="monthly">
-    <div class="eyebrow">Writing pulse</div>
+    <div class="section-head">
+      <div class="eyebrow">Writing pulse</div>
+      <a class="archive-link" href={`${base}archive/`}>All posts →</a>
+    </div>
     <div id="month-posts" aria-live="polite">
       {entries.map(({id,data}) => <a id={`post-${id}`} href={`${base}${id}/`} data-date={stamp(data.date)} hidden={!stamp(data.date).startsWith(months[0])}>
         <time datetime={stamp(data.date)}>{stamp(data.date).slice(8)}</time>
-        <div><strong>{data.title}</strong><small>{data.tags.join(' · ')}</small></div>
+        <div><strong>{data.title}</strong><Tags tags={data.tags} /></div>
       </a>)}
     </div>
-    <a class="archive-link" href={`${base}archive/`}>All posts <span>→</span></a>
   </div>
 </section>
 <script>
@@ -61,27 +64,27 @@ const format = new Intl.DateTimeFormat('en', {month: 'long', year: 'numeric', ti
   render();
 </script>
 <style>
-  .pulse { margin: 2.6rem auto 0; padding: 1.65rem 2rem; background: var(--card); border: 1px solid var(--line); border-radius: 18px; display: grid; grid-template-columns: 285px 1fr; gap: 2.5rem; box-shadow: 0 3px 18px #31271905; }
+  .pulse { max-width: 700px; margin: 2.6rem auto 0; padding: 1.65rem 2rem; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 3px 18px #31271905; }
   .controls { display: flex; align-items: center; gap: .4rem; margin-bottom: .7rem; }
-  select { font: 750 1.05rem Manrope, sans-serif; color: var(--ink); border: 0; background: transparent; margin-right: auto; cursor: pointer; }
+  select { font: 750 1.3rem Manrope, sans-serif; color: var(--ink); border: 0; background: transparent; margin-right: auto; cursor: pointer; }
   button { font: 1.35rem/1 system-ui; height: 30px; width: 30px; border-radius: 8px; background: var(--soft); }
   button:disabled { opacity: .35; cursor: default; }
-  .days { display: grid; grid-template-columns: repeat(7,1fr); justify-items: center; font: .8rem/28px var(--mono); color: var(--text); }
+  .days { --size: clamp(30px, 5vw, 38px); display: grid; grid-template-columns: repeat(7,1fr); justify-items: center; row-gap: .25rem; font: .9rem/var(--size) var(--mono); color: var(--text); }
   .controls + .days { color: var(--muted); font-size: .69rem; }
-  .days :global(a) { width: 28px; text-align: center; background: var(--accent); color: var(--paper); border-radius: 50%; }
-  .monthly { display: flex; flex-direction: column; border-left: 1px solid var(--line); padding-left: 2.5rem; }
+  .days :global(a) { width: var(--size); text-align: center; background: var(--accent); color: var(--paper); border-radius: 50%; }
+  .monthly { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; }
   .eyebrow { text-transform: uppercase; font: .76rem var(--mono); letter-spacing: .13em; color: var(--accent); }
   .eyebrow::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 .65rem 1px 0; background: currentColor; border-radius: 50%; }
-  #month-posts { margin: auto 0; }
+  #month-posts a:last-of-type { padding-bottom: 0; }
+  #month-posts a:not([hidden]) ~ a:not([hidden]) { border-top: 1px solid var(--line); }
   #month-posts a:not([hidden]) { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 0; line-height: 1.5; scroll-margin-top: 6rem; }
   time { color: var(--accent); }
-  small { display: block; margin-top: .5rem; font-size: .76rem; }
   .archive-link { font-size: .84rem; font-weight: 650; color: var(--accent); width: fit-content; }
   @media(max-width: 760px) {
-    .pulse { grid-template-columns: 1fr; gap: 1rem; padding: 1.15rem; margin-top: 1.5rem; }
-    .calendar { width: min(100%,340px); margin: auto; }
-    .monthly { border: 0; padding: 1.1rem 0 0; border-top: 1px solid var(--line); font-size: .92rem; }
+    .pulse { padding: 1.15rem; margin-top: 1.5rem; }
+    select { font-size: 1.1rem; }
+    .monthly { font-size: .92rem; }
     #month-posts a:not([hidden]) { gap: .6rem; padding: .7rem 0; }
-    small { display: none; }
   }
 </style>

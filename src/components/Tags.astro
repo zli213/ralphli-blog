@@ -1,0 +1,20 @@
+---
+interface Props { tags: string[] }
+const { tags } = Astro.props;
+---
+{tags.length > 0 && <span class="tags" role="list" aria-label="Tags">
+  {tags.map(tag => <span class="tag" role="listitem">{tag}</span>)}
+</span>}
+<style>
+  .tags { display: flex; flex-wrap: wrap; gap: .38rem; margin-top: .5rem; }
+  .tag {
+    background: light-dark(#eff4f8, #24303b);
+    border: 1px solid light-dark(#c2d1de, #465c70);
+    border-radius: 6px;
+    color: light-dark(#395d79, #b7d3eb);
+    font: 400 .75rem/1.5 var(--mono);
+    padding: .12rem .52rem;
+    overflow-wrap: anywhere;
+  }
+  .tag::before { content: '#'; opacity: .65; margin-right: .15em; }
+</style>

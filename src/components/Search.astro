@@ -1,5 +1,6 @@
 ---
 import { base, posts, stamp } from '../blog';
+import Tags from './Tags.astro';
 const entries = await posts();
 ---
 <button id="find" aria-label="Search posts" aria-keyshortcuts="Meta+k Control+k /" title="Search (⌘K or /)">
@@ -9,7 +10,7 @@ const entries = await posts();
   <form method="dialog"><input type="search" placeholder="Search posts, tags and dates…" aria-label="Search posts" autofocus/><button>Esc</button></form>
   <div class="results">
     {entries.map(({id,data,body}) => <a href={`${base}${id}/`} data-key={[data.title,stamp(data.date),...data.tags,data.description,body].join(' ').toLowerCase()}>
-      {data.title}<small>{stamp(data.date)} · {data.tags.join(' / ')}</small>
+      {data.title}<small>{stamp(data.date)}</small><Tags tags={data.tags} />
     </a>)}
     <p hidden>No matching posts.</p>
   </div>
