@@ -11,6 +11,8 @@ Keep private drafts in `drafts/` (ignored by Git). **Everything committed to thi
 title: "My first post"
 date: "2026-06-24"
 tags: [Notes, Life]
+description: "A short introduction for the timeline, gallery and RSS feed."
+# Optional: cover: ./images/example.png
 ---
 
 Your article goes here.

@@ -1,40 +1,55 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Terrain from '../components/Terrain.astro';
-import { description, posts, stamp, base } from '../blog';
+import { Image } from 'astro:assets';
+import { posts, stamp, base } from '../blog';
 const entries = await posts();
 ---
 <Layout>
-  <section class="intro">
-    <div><h1>A Byte of <em>Life</em><span>.</span></h1><p>{description}</p></div>
-    <Terrain />
+  <Fragment slot="tools">
+    <button id="find" aria-label="Search posts" title="Search (/)" aria-controls="search" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    </button>
+    <button id="view" aria-label="Grid view" title="Grid view" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12"/></svg>
+    </button>
+  </Fragment>
+  <h1 class="sr-only">Ralph Li’s writing</h1>
+  <input hidden id="search" type="search" placeholder="Search articles, tags and dates…" aria-label="Search posts" aria-keyshortcuts="/" />
+  <section id="posts">
+    {entries.map(({ id, data, body }, i) => (
+      <a class="entry" href={`${base}${id}/`} data-text={body?.toLowerCase()}>
+        <time datetime={stamp(data.date)}>{stamp(data.date)}</time>
+        <h2>{data.title}</h2>
+        {data.description && <p>{data.description}</p>}
+        {data.cover && <Image src={data.cover} alt="" widths={[480, 760, 1400]} sizes="(max-width: 760px) 92vw, 700px" loading={i === 0 ? 'eager' : 'lazy'} quality={86} />}
+        <div class="meta"><small>{data.tags.join('  ·  ')}</small><span>Read more →</span></div>
+      </a>
+    ))}
   </section>
-  <div class="bar">
-    <h2>Writing <sup>{String(entries.length).padStart(2, '0')}</sup></h2>
-    <label>
-      <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      <input type="search" placeholder="Search" aria-label="Search posts" aria-keyshortcuts="/" />
-      <kbd>/</kbd>
-    </label>
-  </div>
-  {entries.map(({ id, data, body }) => (
-    <a class="entry" href={`${base}${id}/`} data-text={body?.toLowerCase()}>
-      <time>{stamp(data.date)}</time>
-      <div><strong>{data.title}</strong><small>{data.tags.map(tag => <span>{tag}</span>)}</small></div>
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-    </a>
-  ))}
   <p id="empty" hidden>No matching posts.</p>
 </Layout>
 <script>
   const search = document.querySelector('input')!;
+  const find = document.querySelector<HTMLButtonElement>('#find')!;
+  const view = document.querySelector<HTMLButtonElement>('#view')!;
   const rows = document.querySelectorAll<HTMLElement>('.entry');
-  document.addEventListener('keydown', e => {
-    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement !== search) {
-      e.preventDefault();
-      search.focus();
-    }
-  });
+  function setGrid(grid: boolean) {
+    document.querySelector('#posts')!.classList.toggle('grid', grid);
+    view.setAttribute('aria-pressed', String(grid));
+    view.title = grid ? 'Timeline view' : 'Grid view';
+  }
+  const url = new URL(location.href);
+  const mode = url.searchParams.get('view');
+  if (mode) setGrid(mode === 'grid');
+  else try { setGrid(localStorage.getItem('blog-grid') === 'true'); } catch {}
+  view.onclick = () => {
+    const grid = view.getAttribute('aria-pressed') !== 'true';
+    setGrid(grid);
+    url.searchParams.set('view', grid ? 'grid' : 'timeline');
+    history.replaceState(null, '', url);
+    try { localStorage.setItem('blog-grid', String(grid)); } catch {}
+  };
   function filter() {
     const q = search.value.trim().toLowerCase();
     let count = 0;
@@ -44,6 +59,18 @@ const entries = await posts();
     });
     document.querySelector<HTMLElement>('#empty')!.hidden = count > 0;
   }
+  function toggleSearch(open: boolean) {
+    find.setAttribute('aria-expanded', String(open));
+    search.hidden = !open;
+    if (open) search.focus();
+    else { search.value = ''; filter(); find.focus(); }
+  }
+  find.onclick = () => toggleSearch(search.hidden);
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement !== search) {
+      e.preventDefault();
+      toggleSearch(true);
+    } else if (e.key === 'Escape' && !search.hidden) toggleSearch(false);
+  });
   search.addEventListener('input', filter);
-  filter();
 </script>

@@ -5,7 +5,7 @@ import { title, description, posts, base } from '../blog';
 export async function GET({ site }: APIContext) {
   return rss({ title, description, site: new URL(base, site),
     items: (await posts()).map(({ id, data }) => ({
-      title: data.title, pubDate: data.date, categories: data.tags, link: `${base}${id}/`,
+      title: data.title, description: data.description, pubDate: data.date, categories: data.tags, link: `${base}${id}/`,
     })),
   });
 }
