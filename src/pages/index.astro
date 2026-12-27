@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { title, description, posts, stamp, base } from '../blog';
+const entries = await posts();
+---
+<Layout>
+  <section class="intro">
+    <h1>{title}<span>.</span></h1>
+    <p>{description}</p>
+  </section>
+  <div class="bar"><h2>Writing</h2><input type="search" placeholder="Search posts…" aria-label="Search posts" /></div>
+  {entries.map(({ id, data, body }) => (
+    <a class="entry" href={`${base}${id}/`} data-text={body?.toLowerCase()}>
+      <time>{stamp(data.date)}</time>
+      <div><strong>{data.title}</strong><small>{data.tags.join('   /   ')}</small></div>
+    </a>
+  ))}
+  <p id="empty" hidden>No matching posts.</p>
+</Layout>
+<script>
+  const search = document.querySelector('input')!;
+  const rows = document.querySelectorAll<HTMLElement>('.entry');
+  function filter() {
+    const q = search.value.trim().toLowerCase();
+    let count = 0;
+    rows.forEach(row => {
+      row.hidden = !row.textContent.toLowerCase().includes(q) && !row.dataset.text?.includes(q);
+      if (!row.hidden) count++;
+    });
+    document.querySelector<HTMLElement>('#empty')!.hidden = count > 0;
+  }
+  search.addEventListener('input', filter);
+  filter();
+</script>

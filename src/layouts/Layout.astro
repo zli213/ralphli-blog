@@ -1,0 +1,24 @@
+---
+import { base, title, description } from '../blog';
+import '../style.css';
+const { page } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page ? `${page} · ${title}` : title}</title>
+    <meta name="description" content={page || description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="alternate" type="application/rss+xml" title={title} href={`${base}rss.xml`} />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={base}><span aria-hidden="true">R.</span> Ralph Li</a>
+      <nav><a href={base}>Writing</a><a href={`${base}about/`}>About</a><a href={`${base}rss.xml`}>RSS ↗</a></nav>
+    </header>
+    <main><slot /></main>
+    <footer><span>© {new Date().getFullYear()} Ralph Li</span><a href="https://github.com/zli213">GitHub ↗</a></footer>
+  </body>
+</html>
