@@ -1,18 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { title, description, posts, stamp, base } from '../blog';
+import Terrain from '../components/Terrain.astro';
+import { description, posts, stamp, base } from '../blog';
 const entries = await posts();
 ---
 <Layout>
   <section class="intro">
-    <h1>{title}<span>.</span></h1>
-    <p>{description}</p>
+    <div><h1>A Byte of <em>Life</em><span>.</span></h1><p>{description}</p></div>
+    <Terrain />
   </section>
-  <div class="bar"><h2>Writing</h2><input type="search" placeholder="Search posts…" aria-label="Search posts" /></div>
+  <div class="bar">
+    <h2>Writing <sup>{String(entries.length).padStart(2, '0')}</sup></h2>
+    <label>
+      <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" placeholder="Search" aria-label="Search posts" aria-keyshortcuts="/" />
+      <kbd>/</kbd>
+    </label>
+  </div>
   {entries.map(({ id, data, body }) => (
     <a class="entry" href={`${base}${id}/`} data-text={body?.toLowerCase()}>
       <time>{stamp(data.date)}</time>
-      <div><strong>{data.title}</strong><small>{data.tags.join('   /   ')}</small></div>
+      <div><strong>{data.title}</strong><small>{data.tags.map(tag => <span>{tag}</span>)}</small></div>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
     </a>
   ))}
   <p id="empty" hidden>No matching posts.</p>
@@ -20,6 +29,12 @@ const entries = await posts();
 <script>
   const search = document.querySelector('input')!;
   const rows = document.querySelectorAll<HTMLElement>('.entry');
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+    }
+  });
   function filter() {
     const q = search.value.trim().toLowerCase();
     let count = 0;

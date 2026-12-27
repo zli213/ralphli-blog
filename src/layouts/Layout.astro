@@ -12,13 +12,32 @@ const { page } = Astro.props;
     <meta name="description" content={page || description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="alternate" type="application/rss+xml" title={title} href={`${base}rss.xml`} />
+    <link rel="icon" href={`${base}mark.svg`} />
+    <script is:inline>
+      try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'auto'; } catch {}
+    </script>
   </head>
   <body>
     <header>
-      <a class="brand" href={base}><span aria-hidden="true">R.</span> Ralph Li</a>
-      <nav><a href={base}>Writing</a><a href={`${base}about/`}>About</a><a href={`${base}rss.xml`}>RSS ↗</a></nav>
+      <a class="brand" href={base}><img src={`${base}mark.svg`} width="35" height="35" alt="" />Ralph Li</a>
+      <nav>
+        <a href={base} aria-current={page === 'About' ? undefined : 'page'}>Writing</a>
+        <a href={`${base}about/`} aria-current={page === 'About' ? 'page' : undefined}>About</a>
+        <a href={`${base}rss.xml`}>RSS</a>
+        <button type="button" aria-label="Toggle light and dark mode" title="Toggle theme">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+      </nav>
     </header>
     <main><slot /></main>
     <footer><span>© {new Date().getFullYear()} Ralph Li</span><a href="https://github.com/zli213">GitHub ↗</a></footer>
+    <script>
+      document.querySelector('nav button')!.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
   </body>
 </html>
